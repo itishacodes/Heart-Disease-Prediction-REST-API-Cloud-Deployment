@@ -1,70 +1,54 @@
-# Heart Disease Prediction REST API & Cloud Deployment
+# Heart Disease Prediction REST API
 
-**Author:** Itisha Maheshwari
+An end-to-end machine learning project that trains a Random Forest classifier on clinical data, serves it through a Flask REST API, and deploys it to the cloud with Gunicorn and Render using GitHub-based continuous deployment.
 
-**Registration Number:** 23BCE10851
+**Live API:** https://mponline-assignment-10-zqlt.onrender.com
 
-**Application Number:** IN26011626
+> **Note:** This is an educational project and is not a medical diagnostic tool.
 
-**Batch Number:** 1A
+## Overview
 
-**Email ID:** itisha.23bce10851@vitbhopal.ac.in
-
-**Render Deployment URL:** [https://mponline-assignment-10-zqlt.onrender.com](https://mponline-assignment-10-zqlt.onrender.com)
-
----
-
-## Objective
-
-The goal of this project is to build an end-to-end Machine Learning pipeline that predicts heart disease risk based on clinical parameters and deploys a production-ready REST API using Flask, Gunicorn, GitHub, and Render.
+| Stage | Tools |
+|---|---|
+| Model training | scikit-learn (Random Forest), pandas, NumPy |
+| Model serialization | joblib |
+| API | Flask (REST, JSON) |
+| Production server | Gunicorn |
+| Deployment | GitHub, Render (continuous deployment) |
 
 ## Dataset
 
-- **Name:** Heart Disease Dataset
-- **Kaggle Link:** [Heart Disease Dataset on Kaggle](https://www.kaggle.com/datasets/johnsmith88/heart-disease-dataset)
+- **Source:** [Kaggle: Heart Disease Dataset](https://www.kaggle.com/datasets/johnsmith88/heart-disease-dataset)
+- **Features:** 13 clinical parameters (`age`, `sex`, `cp`, `trestbps`, `chol`, `fbs`, `restecg`, `thalach`, `exang`, `oldpeak`, `slope`, `ca`, `thal`)
+- **Target:** presence of heart disease (1) or absence (0)
 
----
-
-## Project Repository Structure
+## Repository Structure
 
 ```
 Heart-Disease-Deployment/
-├── heart.csv
-├── train_model.py
-├── app.py
-├── model.pkl
-├── requirements.txt
+├── heart.csv           # dataset
+├── train_model.py      # training and model serialization
+├── app.py              # Flask REST API
+├── model.pkl           # trained model
+├── requirements.txt    # pinned dependencies
 ├── .gitignore
 └── README.md
 ```
 
----
-
-## Technologies & Libraries Used
-
-- **Language:** Python 3.10
-- **Machine Learning & Data Processing:** `scikit-learn`, `pandas`, `numpy`, `joblib`
-- **Web Framework & WSGI Server:** `Flask`, `gunicorn`
-- **Version Control & Hosting:** Git, GitHub, Render
-
----
-
 ## Methodology
 
-1. **Data Preprocessing & Analysis:** Loaded `heart.csv`, evaluated numerical clinical features, verified zero missing values, and partitioned the data into 80% training and 20% testing sets.
-2. **Model Training & Serialization:** Trained a `RandomForestClassifier` on clinical indicators, evaluated prediction accuracy, and serialized the trained model as `model.pkl` using `joblib`.
-3. **API Development:** Created a Flask REST API exposing a `/predict` `POST` endpoint accepting patient parameters as JSON input and returning binary prediction labels.
-4. **Cloud Deployment:** Hosted the service publicly on Render using the Gunicorn WSGI web server, backed by GitHub continuous deployment.
+1. **Data preparation:** loaded `heart.csv`, verified there were no missing values, and split the data 80% for training and 20% for testing.
+2. **Model training:** trained a `RandomForestClassifier` on the clinical features, evaluated accuracy on the test set (`<your accuracy>`), and saved the model to `model.pkl` with `joblib`.
+3. **API development:** built a Flask app with a health-check endpoint and a `POST /predict` endpoint that accepts patient parameters as JSON and returns a binary prediction.
+4. **Deployment:** deployed to Render with Gunicorn as the WSGI server. Pushes to GitHub trigger automatic redeployment.
 
----
+## API Reference
 
-## REST API Usage & Examples
+### `GET /`: Health check
 
-### Root Health Check Endpoint
-
-- **URL:** `GET https://mponline-assignment-10-zqlt.onrender.com/`
-
-**Response:**
+```bash
+curl https://mponline-assignment-10-zqlt.onrender.com/
+```
 
 ```json
 {
@@ -73,14 +57,11 @@ Heart-Disease-Deployment/
 }
 ```
 
----
+### `POST /predict`: Predict heart disease risk
 
-### Prediction Endpoint
+**Headers:** `Content-Type: application/json`
 
-- **URL:** `POST https://mponline-assignment-10-zqlt.onrender.com/predict`
-- **Headers:** `Content-Type: application/json`
-
-#### Example Input Payload
+**Request body**
 
 ```json
 {
@@ -100,7 +81,15 @@ Heart-Disease-Deployment/
 }
 ```
 
-#### Example Output Response
+**Example request**
+
+```bash
+curl -X POST https://mponline-assignment-10-zqlt.onrender.com/predict \
+  -H "Content-Type: application/json" \
+  -d '{"age":52,"sex":1,"cp":0,"trestbps":125,"chol":212,"fbs":0,"restecg":1,"thalach":168,"exang":0,"oldpeak":1.0,"slope":2,"ca":2,"thal":3}'
+```
+
+**Response**
 
 ```json
 {
@@ -109,8 +98,40 @@ Heart-Disease-Deployment/
 }
 ```
 
----
+## Deployment Notes
 
-## Conclusion
+Two problems came up during development and were resolved:
 
-In this assignment, a Machine Learning pipeline was successfully developed and deployed to predict heart disease risk based on clinical patient parameters. A Random Forest Classifier model was trained on the Heart Disease dataset, achieving optimal accuracy, and serialized using `joblib`. The model was integrated into a Flask REST API and deployed as a live web service on Render using Gunicorn. During deployment, challenges such as local port conflicts (macOS AirPlay binding port 5000) and build errors caused by default Python version mismatches (Python 3.14 on Render vs. Python 3.10 locally) were encountered and resolved by explicitly pinning environment variables. This project highlights the critical role of MLOps in production engineering. By leveraging version control with GitHub, environment configuration, dependency management, and automated continuous deployment platforms, MLOps bridges the gap between isolated machine learning models and scalable, accessible API services in real-world applications.
+- **Local port conflict:** on macOS, the AirPlay Receiver service occupies port 5000, which conflicts with Flask's default port. The fix was to run the app on a different port locally.
+- **Python version mismatch on Render:** Render defaulted to a newer Python version than the one used locally (3.10), which caused build errors. The fix was to pin the Python version explicitly through an environment variable.
+
+## Key Takeaways
+
+- A trained model only becomes useful once it is wrapped in an interface others can call. Serializing the model and serving it behind a REST API separates training from inference.
+- Pinned dependencies and an explicit runtime version keep local and production environments consistent.
+- Connecting GitHub to Render gives automatic redeployment on every push.
+
+## Limitations
+
+- **Educational use only:** the model is trained on a small public dataset and is not clinically validated.
+- **Cold starts:** if the service runs on a free hosting tier, the first request after a period of inactivity may be slow while the instance wakes up.
+
+## Future Work
+
+- Add input validation and clear error messages for missing or out-of-range fields.
+- Return prediction probabilities in addition to the class label.
+- Add automated tests and a GitHub Actions CI pipeline.
+- Containerize the app with Docker.
+- Add logging and basic monitoring.
+
+## How to Run Locally
+
+```bash
+git clone <repository-url>
+cd Heart-Disease-Deployment
+pip install -r requirements.txt
+python train_model.py     # trains and saves model.pkl
+python app.py             # starts the API locally
+```
+
+For a production-style run: `gunicorn app:app`
