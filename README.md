@@ -127,7 +127,7 @@ Two problems came up during development and were resolved:
 ## How to Run Locally
 
 ```bash
-git clone <repository-url>
+git clone <https://github.com/itishacodes/Heart-Disease-Prediction-REST-API-Cloud-Deployment>
 cd Heart-Disease-Deployment
 pip install -r requirements.txt
 python train_model.py     # trains and saves model.pkl
